@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "updated": "2026-12-15",
+  "live": {
+    "yts_api": "https://yts.pw/api/v2/list_movies.json",
+    "tpb_proxy": "",
+    "tpb_detail": "https://piratebay.live/torrent/{id}/"
+  },
+  "sites": [
+    {
+      "id": "subhd",
+      "name": "SubHD",
+      "kind": ["subtitle"],
+      "lang": ["zh"],
+      "search": "https://www.subhd.tv/search/{q}",
+      "detail": "https://www.subhd.tv/d/{douban}",
+      "encoding": "utf-8",
+      "needs_login": false,
+      "note": "中文字幕；中英文片名都能搜；贴豆瓣链接可直达详情页",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "id": "yts",
+      "name": "YTS",
+      "kind": ["movie"],
+      "lang": ["en"],
+      "search": "https://yts.pw/browse-movies/{q}/all/all/0/featured/0/all",
+      "live": "yts",
+      "encoding": "utf-8",
+      "needs_login": false,
+      "note": "只有电影；用英文/原片名搜，中文搜不到结果",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "id": "piratebay",
+      "name": "The Pirate Bay",
+      "kind": ["movie", "tv"],
+      "lang": ["en"],
+      "search": "https://piratebay.live/search/{q}/1/99/0",
+      "movie_query": "{q} {year} {quality}",
+      "tv_query": "{q} {s}{e} {quality}",
+      "live": "tpb",
+      "encoding": "utf-8",
+      "needs_login": false,
+      "note": "电影 + 剧；英文/原名更准；年、清晰度、季/集会拼进查询词；镜像域名，打不开先换镜像",
+      "last_checked": "2026-12-15"
+    }
+  ]
+}
