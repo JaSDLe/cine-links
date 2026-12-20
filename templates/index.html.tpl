@@ -312,53 +312,63 @@ footer {
 
   // YTS：官方 JSON API（CORS 为 *），页面直接可请求
   async function loadYts(box, title, year, quality, signal) {
-    box.appendChild(el("div", "live-empty", "搜索中…"));
+    const status = box.appendChild(el("div", "live-empty", "搜索中…"));
     try {
-      const qs = new URLSearchParams({ query_term: title, limit: "12", sort_by: "seeds", order_by: "desc" });
-      const j = await fetchJSON(LIVE.yts_api + "?" + qs.toString(), signal);
-      const raw = (j && j.data && j.data.movies) || [];
+      const limit = year === null ? 12 : 50;
+      const maxHits = 8;
+      const qs = new URLSearchParams({ query_term: title, limit: String(limit), sort_by: "seeds", order_by: "desc" });
+      if (quality) qs.set("quality", quality);
       const hits = [];
-      for (const m of raw) {
-        let torrents = Array.isArray(m.torrents) ? m.torrents : [];
-        if (quality) torrents = torrents.filter((t) => t.quality === quality);
-        else if (!torrents.length) torrents = [];
-        if (quality && !torrents.length) continue;
-        if (year !== null && String(m.year) !== String(year)) continue;
-        const best = torrents.slice().sort((a, b) =>
-          ((+b.seeds || 0) - (+a.seeds || 0)) || ((Q_RANK[b.quality] || 0) - (Q_RANK[a.quality] || 0))
-        )[0] || {};
-        const url = typeof m.url === "string" && /^https:\/\//.test(m.url) ? m.url : null;
-        hits.push({
-          title: m.title_long || m.title || "?",
-          url: url,
-          tags: [best.quality, best.type],
-          meta: [best.size,
-            best.seeds !== undefined ? "S " + best.seeds : null,
-            best.peers !== undefined ? "L " + best.peers : null],
-        });
-        if (hits.length >= 8) break;
+      for (let page = 1; hits.length < maxHits; page++) {
+        qs.set("page", String(page));
+        const j = await fetchJSON(LIVE.yts_api + "?" + qs.toString(), signal);
+        const data = j?.data || {};
+        const movies = Array.isArray(data.movies) ? data.movies : [];
+        for (const m of movies) {
+          if (year !== null && String(m.year) !== String(year)) continue;
+          let torrents = Array.isArray(m.torrents) ? m.torrents : [];
+          if (quality) torrents = torrents.filter((t) => t.quality === quality);
+          if (quality && !torrents.length) continue;
+          const best = torrents.slice().sort((a, b) =>
+            ((+b.seeds || 0) - (+a.seeds || 0)) || ((Q_RANK[b.quality] || 0) - (Q_RANK[a.quality] || 0))
+          )[0] || {};
+          const url = typeof m.url === "string" && /^https:\/\//.test(m.url) ? m.url : null;
+          hits.push({
+            title: m.title_long || m.title || "?",
+            url: url,
+            tags: [best.quality, best.type],
+            meta: [best.size,
+              best.seeds !== undefined ? "S " + best.seeds : null,
+              best.peers !== undefined ? "L " + best.peers : null],
+          });
+          if (hits.length === maxHits) break;
+        }
+        const pageSize = Number(data.limit) || limit;
+        const total = Number(data.movie_count) || 0;
+        if (!movies.length || page * pageSize >= total) break;
       }
       if (!hits.length) {
-        box.appendChild(el("div", "live-empty",
-          year !== null || quality ? "没有匹配（试去掉年/清晰度，或用英文原名）" : "没有结果（YTS 用英文/原片名搜）"));
+        status.textContent = year !== null || quality
+          ? "没有匹配（试去掉年/清晰度，或用英文原名）"
+          : "没有结果（YTS 用英文/原片名搜）";
         return;
       }
       renderHits(box, hits);
     } catch (e) {
       if (e.name === "AbortError") return;
-      box.appendChild(el("div", "live-empty", "没取到结果（可直接点右上「打开」去 YTS 搜）"));
+      status.textContent = "没取到结果（可直接点右上「打开」去 YTS 搜）";
     }
   }
 
   // TPB：apibay 没 CORS，走 live.tpb_proxy 中转（worker/），中转抓 piratebay.live 搜索页并解析成 JSON
   async function loadTpb(box, query, signal) {
-    box.appendChild(el("div", "live-empty", "搜索中…"));
+    const status = box.appendChild(el("div", "live-empty", "搜索中…"));
     try {
       const base = String(LIVE.tpb_proxy).replace(/\/+$/, "");
       const j = await fetchJSON(base + "?q=" + encodeURIComponent(query), signal);
       const items = (j && Array.isArray(j.items) ? j.items : []).filter((x) => x && /^\d+$/.test(String(x.id || "")));
       if (!items.length) {
-        box.appendChild(el("div", "live-empty", "没有结果（换英文/原名，或去掉年/清晰度试试）"));
+        status.textContent = "没有结果（换英文/原名，或去掉年/清晰度试试）";
         return;
       }
       renderHits(box, items.slice(0, 10).map((x) => ({
@@ -371,7 +381,7 @@ footer {
       })));
     } catch (e) {
       if (e.name === "AbortError") return;
-      box.appendChild(el("div", "live-empty", "没取到（中转未就绪或网络问题，可点右上「打开」去 TPB 搜）"));
+      status.textContent = "没取到（中转未就绪或网络问题，可点右上「打开」去 TPB 搜）";
     }
   }
 

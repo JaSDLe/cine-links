@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "live": {
     "yts_api": "https://yts.pw/api/v2/list_movies.json",
     "tpb_proxy": "",
@@ -25,11 +25,12 @@
       "kind": ["movie"],
       "lang": ["en"],
       "search": "https://yts.pw/browse-movies/{q}/all/all/0/featured/0/all",
+      "userscript_hosts": ["yts.gg", "yts.bz", "yts.lt", "yts.am", "yts.ag"],
       "live": "yts",
       "encoding": "utf-8",
       "needs_login": false,
       "note": "只有电影；用英文/原片名搜，中文搜不到结果",
-      "last_checked": "2026-12-15"
+      "last_checked": "2026-12-17"
     },
     {
       "id": "piratebay",
@@ -37,13 +38,14 @@
       "kind": ["movie", "tv"],
       "lang": ["en"],
       "search": "https://piratebay.live/search/{q}/1/99/0",
+      "userscript_hosts": ["piratebay.party"],
       "movie_query": "{q} {year} {quality}",
       "tv_query": "{q} {s}{e} {quality}",
       "live": "tpb",
       "encoding": "utf-8",
       "needs_login": false,
       "note": "电影 + 剧；英文/原名更准；年、清晰度、季/集会拼进查询词；镜像域名，打不开先换镜像",
-      "last_checked": "2026-12-15"
+      "last_checked": "2026-12-17"
     }
   ]
 }

@@ -12,6 +12,7 @@
  * 仓库根目录 sites.json 的 live.tpb_proxy，再运行 python build.py。
  */
 const TPB_ORIGIN = "https://piratebay.live";
+const TPB_NO_HITS = /\bNo hits\.\s*Try adding an asterisk in your? search phrase\b/i;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
@@ -44,7 +45,9 @@ export default {
 
     const html = await res.text();
     const items = parseSearch(html);
-    if (!items.length) return json({ error: "parse_failed", sample: html.slice(0, 180) }, 502);
+    if (!items.length && !TPB_NO_HITS.test(html)) {
+      return json({ error: "parse_failed", sample: html.slice(0, 180) }, 502);
+    }
 
     return new Response(JSON.stringify({ query: q, count: items.length, items }), {
       status: 200,
